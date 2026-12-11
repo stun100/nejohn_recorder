@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Same palette as DDR.gg (dark only). */
+@theme {
+  --color-background: #1c1c1f;
+  --color-foreground: #f0f0f5;
+  --color-card: #31313c;
+  --color-primary: #5383e8;
+  --color-secondary: #3c3c48;
+  --color-muted: #282830;
+  --color-muted-foreground: #9e9eb1;
+  --color-destructive: #e84057;
+  --color-success: #00bba3;
+  --color-warning: #e0b35b;
+  --color-border: #424254;
+}
+
+html,
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family:
+    "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic",
+    "Apple SD Gothic Neo", sans-serif;
+  font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
