@@ -18,6 +18,7 @@ export type Settings = {
   uploadAllGames: boolean;
   lockfile: string | null;
   autostartInitialized: boolean;
+  closeHintShown: boolean;
 };
 
 export type Game = {
@@ -46,6 +47,7 @@ export const api = {
   openLogs: () => invoke("open_log_folder"),
   autostart: () => invoke<boolean>("get_autostart"),
   setAutostart: (enabled: boolean) => invoke("set_autostart", { enabled }),
+  quit: () => invoke("quit_app"),
 };
 
 const QUEUE: Record<number, string> = {

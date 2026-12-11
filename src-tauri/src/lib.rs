@@ -19,7 +19,7 @@ use std::{
 use store::{GameRow, Store, now_ms};
 use sysinfo::System;
 use tauri::{
-    AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder,
+    AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, WindowEvent,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
@@ -103,6 +103,7 @@ fn save_settings(app: AppHandle, sh: Sh, settings: Settings) -> Result<(), Strin
     let before = sh.settings();
     let mut next = settings;
     next.autostart_initialized = before.autostart_initialized;
+    next.close_hint_shown = before.close_hint_shown;
     next.lockfile = next.lockfile.filter(|l| !l.trim().is_empty());
     if next.server_url.trim().is_empty() {
         next.server_url = config::DEFAULT_SERVER.to_owned();
@@ -240,6 +241,12 @@ fn open_log_folder(app: AppHandle, sh: Sh) {
     let _ = app
         .opener()
         .open_path(sh.log_dir.to_string_lossy(), None::<&str>);
+}
+
+/// Quits completely (closing the window only hides it to the tray).
+#[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -499,6 +506,30 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// The first time the window is closed, say that recording goes on in the tray.
+fn first_close_hint(app: &AppHandle) {
+    let sh = app.state::<Arc<Shared>>();
+    let mut settings = sh.settings.lock().unwrap();
+    if settings.close_hint_shown {
+        return;
+    }
+    settings.close_hint_shown = true;
+    let _ = settings.save(&sh.settings_path);
+    let where_ = if cfg!(target_os = "macos") {
+        "메뉴 막대"
+    } else {
+        "작업 표시줄 트레이(^)"
+    };
+    let _ = app
+        .notification()
+        .builder()
+        .title("DDR.gg 경기 기록기는 계속 실행 중입니다")
+        .body(format!(
+            "창을 닫아도 경기를 계속 기록합니다. 완전히 끄려면 {where_}의 아이콘 → 종료를 누르세요."
+        ))
+        .show();
+}
+
 fn init_logging(log_dir: &Path) {
     let _ = std::fs::create_dir_all(log_dir);
     let file = tracing_appender::rolling::Builder::new()
@@ -549,6 +580,7 @@ pub fn run() {
             open_log_folder,
             get_autostart,
             set_autostart,
+            quit_app,
         ])
         .setup(move |app| {
             let paths = app.path();
@@ -594,13 +626,16 @@ pub fn run() {
         })
         .build(tauri::generate_context!())
         .expect("error while building the app")
-        .run(|_app, event| {
+        .run(|app, event| match event {
             // Closing the window keeps recording in the tray; only "종료" quits.
-            if let RunEvent::ExitRequested {
+            RunEvent::ExitRequested {
                 code: None, api, ..
-            } = event
-            {
-                api.prevent_exit();
-            }
+            } => api.prevent_exit(),
+            RunEvent::WindowEvent {
+                label,
+                event: WindowEvent::Destroyed,
+                ..
+            } if label == "main" => first_close_hint(app),
+            _ => {}
         });
 }

@@ -35,6 +35,14 @@ export function App() {
           <TabButton active={tab === "settings"} onClick={() => setTab("settings")}>
             설정
           </TabButton>
+          <button
+            type="button"
+            title="앱을 완전히 종료합니다. 종료하면 경기를 기록하지 않습니다."
+            onClick={() => api.quit()}
+            className="rounded-full px-3 py-1 text-sm font-semibold text-muted-foreground hover:bg-destructive/20 hover:text-destructive"
+          >
+            종료
+          </button>
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -45,6 +53,9 @@ export function App() {
           <SettingsView onSaved={refresh} />
         )}
       </main>
+      <footer className="border-t border-border px-4 py-2 text-center text-xs text-muted-foreground">
+        창을 닫아도 트레이에서 계속 기록합니다. 완전히 끄려면 <b className="text-foreground">종료</b>를 누르세요.
+      </footer>
     </div>
   );
 }

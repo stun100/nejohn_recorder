@@ -17,6 +17,8 @@ pub struct Settings {
     pub lockfile: Option<String>,
     /// Autostart is switched on once, at the first launch.
     pub autostart_initialized: bool,
+    /// The "still running in the tray" notice was shown after the first close.
+    pub close_hint_shown: bool,
 }
 
 impl Default for Settings {
@@ -26,6 +28,7 @@ impl Default for Settings {
             upload_all_games: true,
             lockfile: None,
             autostart_initialized: false,
+            close_hint_shown: false,
         }
     }
 }
