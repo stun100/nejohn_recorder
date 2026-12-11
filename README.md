@@ -61,8 +61,21 @@ DDRGG_URL=https://your-ddr-gg-domain pnpm tauri build
 ```
 
 `DDRGG_URL` is the default server baked into the app (otherwise `http://localhost:3000`).
-GitHub Actions (`.github/workflows/recorder.yml` at the repo root) builds the macOS `.dmg` (Intel + Apple
-Silicon) and the Windows installer; set the repository variable `DDRGG_URL`.
+
+### On GitHub
+
+`.github/workflows/build.yml` runs the checks and builds the macOS `.dmg` (Intel + Apple
+Silicon) and the Windows installer (`.exe`) on every push. Download them from the run's
+**Artifacts** (Actions tab → the run → bottom of the page).
+
+To publish a release that friends can download:
+
+1. Set the repository variable `DDRGG_URL` (Settings → Secrets and variables → Actions →
+   Variables) to the website's address.
+2. Raise `version` in `src-tauri/tauri.conf.json` (and `package.json`, `src-tauri/Cargo.toml`).
+3. Commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
+
+The workflow then attaches both installers to a GitHub Release for that tag.
 
 The builds are not code-signed: on macOS right-click the app → Open the first time; on
 Windows choose "More info → Run anyway".
